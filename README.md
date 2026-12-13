@@ -38,7 +38,7 @@ Flags and exit codes: [docs/cli.md](docs/cli.md).
 
 ## Install
 
-Not released yet. Planned: `go install github.com/<owner>/portwho/cmd/portwho@latest`.
+Not released yet. Planned: `go install github.com/skorshun/portwho/cmd/portwho@latest`.
 
 Linux first, macOS later.
 
