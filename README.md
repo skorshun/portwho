@@ -45,12 +45,12 @@ Linux first, macOS later.
 ## Development
 
 ```bash
+make         # list all commands
 make build   # bin/portwho
-make test    # go test -race ./...
-make lint
+make check   # vet + lint + test, the same checks as CI
 ```
 
-How it works inside: [docs/](docs/).
+How we work (git, Makefile, linting, CI): [docs/development/](docs/development/README.md). How it works inside: [docs/](docs/).
 
 ## License
 

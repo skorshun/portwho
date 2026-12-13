@@ -4,9 +4,9 @@ Small steps; each one ends with something you can run.
 
 ## M0 — Skeleton
 
-- [ ] `go mod init`, `cmd/portwho/main.go`
+- [x] `go mod init`, `cmd/portwho/main.go` (empty `main`)
+- [x] Makefile, golangci-lint config, CI that runs vet, lint and tests ([docs/development/](development/README.md))
 - [ ] `portwho --version`
-- [ ] Makefile, golangci-lint config, CI that runs vet, lint and tests
 
 ## M1 — Port → PID (Linux)
 

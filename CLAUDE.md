@@ -3,7 +3,9 @@
 CLI that answers "who holds this port?": **port → process → cwd → git branch → docker container**, plus `portwho kill 3000`.
 Go, stdlib + `golang.org/x/sys` only. Linux first (`/proc`), macOS later (`lsof`).
 
-Docs: `docs/architecture.md` (how the code is laid out), `docs/cli.md` (flags, exit codes), `docs/internals.md` (`/proc`, `.git`, Docker API), `docs/roadmap.md` (milestones), `docs/adr/` (decisions — don't contradict them, propose a new ADR instead).
+Docs: `docs/architecture.md` (how the code is laid out), `docs/cli.md` (flags, exit codes), `docs/internals.md` (`/proc`, `.git`, Docker API), `docs/roadmap.md` (milestones), `docs/development/` (git workflow, Makefile, linting, CI), `docs/adr/` (decisions — don't contradict them, propose a new ADR instead).
+
+Documentation is part of every change, and it is a learning tool: when Claude adds or changes a tool, rule or process, it documents in `docs/` what was done, why, and the problems hit with their solutions.
 
 ## Keep it simple — the most important rule
 
@@ -27,15 +29,17 @@ This is a 1/5-difficulty learning project for someone new to Go. Complexity kill
 ## Commands
 
 ```bash
-make build        # go build -o bin/portwho ./cmd/portwho
+make              # list targets
+make build        # bin/portwho, version injected via -ldflags
 make test         # go test -race ./...
 make test-linux   # same, inside a golang Docker container
-make lint         # golangci-lint run
+make vet          # go vet for this OS and GOOS=linux
+make fmt          # gofmt -w .
+make lint         # golangci-lint run (config: .golangci.yml)
+make check        # vet + lint + test — what CI runs
 ```
 
-Development is on macOS (arm64), where Linux code cannot run:
-- compile check: `GOOS=linux go vet ./...`
-- Linux tests: `docker run --rm -v "$PWD":/src -w /src golang:1 go test -race ./...`
+Development is on macOS (arm64), where Linux code cannot run: `make vet` type-checks `*_linux.go`, `make test-linux` runs it. CI (`.github/workflows/ci.yml`) tests on ubuntu and macos and lints on ubuntu.
 
 ## Code rules
 
@@ -56,14 +60,16 @@ Development is on macOS (arm64), where Linux code cannot run:
 
 ## Git
 
-- `main` is always green.
-- Branches: `feat/m1-procnet`, `fix/...`, `chore/...`.
+Full guide: `docs/development/git-workflow.md`.
+
+- `main` is always green; changes go through a branch and a PR.
+- Branches: `<type>/<short-description>`, type as in commits, lowercase kebab-case, **no milestone numbers**: `feat/procnet-parser`, `fix/tcp6-byte-order`, `chore/dev-tooling`.
 - Conventional Commits, scope = package: `feat(sockets): parse /proc/net/tcp6`.
 - Everything in the repo is in English: code, comments, docs, commits.
 - Release tags at milestone ends (see `docs/roadmap.md`).
 
 ## Definition of Done
 
-1. `gofmt -l .` empty; `go vet ./...` and `golangci-lint run` clean.
-2. `go test -race ./...` green on macOS, and in Docker for Linux code.
-3. New logic has a test; new flags are in `docs/cli.md`.
+1. `make check` is green (format, vet for macOS and Linux, lint, tests with `-race`).
+2. Linux code: `make test-linux` is green too.
+3. New logic has a test; new flags are in `docs/cli.md`; tooling or process changes are in `docs/development/`.
