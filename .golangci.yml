@@ -1,0 +1,26 @@
+# golangci-lint configuration (v2 format).
+# Explained line by line in docs/development/linting.md.
+version: "2"
+
+linters:
+  # "standard" = errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
+  enable:
+    - errorlint # errors.Is / errors.As and %w instead of == and %v
+    - revive    # doc comments and naming conventions
+    - misspell  # typos in comments and strings
+    - bodyclose # HTTP response bodies are closed (Docker client, later)
+  settings:
+    revive:
+      # Only the rules we agreed on in CLAUDE.md; revive's full default set is noisy.
+      rules:
+        - name: exported          # exported names have a doc comment
+        - name: package-comments  # every package has a "Package x ..." comment
+        - name: error-strings     # errors start lowercase, no trailing period
+        - name: var-naming        # userID, not userId
+        - name: indent-error-flow # no "else" after "if err != nil { return }"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
