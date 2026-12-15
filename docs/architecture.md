@@ -31,7 +31,7 @@ internal/
   gitinfo/         directory → repo root, branch, commit
   docker/          port → container    (M5)
   kill/            TERM → wait → KILL  (M6)
-testdata/          sample /proc files, lsof output, Docker JSON
+  */testdata/      fixtures of each package: /proc files, lsof output, Docker JSON
 ```
 
 Each package returns its own small struct (`process.Info`, `gitinfo.Info`, …). `main` keeps them in one result struct for printing.
@@ -45,8 +45,16 @@ Each package returns its own small struct (`process.Info`, `gitinfo.Info`, …).
 Every parser takes text, not a path:
 
 ```go
-func parseProcNet(r io.Reader) ([]entry, error) // tested with strings from testdata/
+func parseProcNet(r io.Reader) ([]entry, error) // tested with fixtures from internal/sockets/testdata/
 func FindPID(port int) (int, error)              // opens /proc/net/tcp and calls the parser
 ```
 
-So most tests are plain table tests on strings and run on any OS.
+So most tests are plain table tests on strings and run on any OS. A parser file has no `_linux` suffix: parsing text works everywhere, only *opening* `/proc` is Linux-specific.
+
+Fixtures live in a `testdata/` folder **next to the package** (`internal/sockets/testdata/`). `go test` runs each package's tests inside that package's folder, so a test simply opens `testdata/proc_net_tcp.txt`. The Go tool also ignores folders named `testdata` when looking for packages.
+
+Fixtures are real output captured from a Linux container, for example:
+
+```bash
+docker run --rm busybox sh -c 'httpd -p 0.0.0.0:3000 && sleep 1 && cat /proc/net/tcp'
+```

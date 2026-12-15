@@ -44,7 +44,7 @@ Development is on macOS (arm64), where Linux code cannot run: `make vet` type-ch
 ## Code rules
 
 - Linux code in `*_linux.go`, macOS code in `*_darwin.go`, same function names; Go picks the file by its suffix.
-- Parsers take an `io.Reader` (or a string), so tests feed them text from `testdata/`. Opening `/proc/...` is a thin wrapper around the parser.
+- Parsers take an `io.Reader` (or a string), so tests feed them text from the package's own `testdata/` folder (e.g. `internal/sockets/testdata/`). Opening `/proc/...` is a thin wrapper around the parser.
 - Wrap errors with context: `fmt.Errorf("read %s: %w", path, err)`. No `panic`.
 - `context.Context` only where something can hang: Docker HTTP calls and external commands (`lsof`).
 - One failed step does not stop the others: it becomes a warning in the output (ADR-0003).
