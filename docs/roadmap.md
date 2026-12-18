@@ -6,11 +6,11 @@ Small steps; each one ends with something you can run.
 
 - [x] `go mod init`, `cmd/portwho/main.go` (empty `main`)
 - [x] Makefile, golangci-lint config, CI that runs vet, lint and tests ([docs/development/](development/README.md))
-- [ ] `portwho --version`
+- [x] `portwho --version`
 
 ## M1 — Port → PID (Linux)
 
-- [ ] Parse `/proc/net/tcp`: find the LISTEN line for the port, take the inode
+- [x] Parse `/proc/net/tcp`: find the LISTEN line for the port, take the inode
 - [ ] Scan `/proc/*/fd` for that inode → PID
 - [ ] Add `/proc/net/tcp6`
 - [ ] Integration test: `net.Listen` in the test, `FindPID` returns `os.Getpid()`
