@@ -58,3 +58,18 @@ Fixtures are real output captured from a Linux container, for example:
 ```bash
 docker run --rm busybox sh -c 'httpd -p 0.0.0.0:3000 && sleep 1 && cat /proc/net/tcp'
 ```
+
+### Folder trees: pass the root as a parameter
+
+Some code walks a folder tree instead of parsing one file, like the scan of `/proc/*/fd`. Such a function takes the root folder as a parameter:
+
+```go
+func findPIDByInode(procDir string, inode uint64) (int, error) // tests pass a t.TempDir(), FindPID passes "/proc"
+```
+
+The test builds a tiny fake `/proc` in `t.TempDir()`: folders `123/fd/` with symlinks like `3 -> socket:[48213]` made by `os.Symlink`. A symlink may point to a target that does not exist, so this works on macOS too, and the file needs no `_linux` suffix.
+
+Problems hit while writing these tests:
+
+- **Permission denied cannot be tested as root.** The test makes a folder unreadable with `chmod 000`, but root reads it anyway, and `make test-linux` runs as root inside Docker. The test calls `t.Skip` when `os.Getuid() == 0`; it still runs on macOS and in CI.
+- **`t.TempDir` cannot delete an unreadable folder.** The test registers `t.Cleanup` that gives the permission back. Cleanups run in reverse order, so this one runs before `t.TempDir` deletes the tree.
